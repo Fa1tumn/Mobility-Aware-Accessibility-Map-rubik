@@ -239,6 +239,19 @@ For real collection, set `seg_model_path` in `inference.py` and run:
 
 Real records are saved to `observations.sqlite3` in the working directory. The phone sends GPS to the Pi's LAN IP on port 8000 at `/gps`.
 
+To record performance alongside live observations, run:
+
+```bash
+/home/ubuntu/test/.venv/bin/python -B main.py --performance
+```
+
+The terminal prints the CSV path at startup. Each run creates
+`recordings/performance_<UTC timestamp>.csv` under the working directory and
+flushes one row per second. Rows include UTC time, process CPU (one core = 100%),
+system CPU (all cores = 100%), and process resident memory (`rss_mb`, MiB).
+Temperature and minimum CPU clock are included when available.
+Omit the flag or use `--no-performance` to disable sampling (the default).
+
 ### Check the Bluetooth IMU separately
 
 The detected device is `WT901BLE68`, address `C8:2C:72:8F:2B:2C`. `imu.py` connects directly using Bleak; a manual `bluetoothctl connect` is unnecessary. Disconnect any phone app connected to the IMU before running:

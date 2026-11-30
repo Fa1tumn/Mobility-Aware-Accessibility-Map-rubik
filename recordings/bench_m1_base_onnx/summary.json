@@ -1,0 +1,463 @@
+{
+  "recording": "campus_20261125T075508Z",
+  "recording_duration_s": 959.4967084920002,
+  "recording_target_fps": 5,
+  "started_utc": "2026-11-30T10:47:26.848680Z",
+  "finished_utc": "2026-11-30T11:04:34.001641Z",
+  "start_s": 0.0,
+  "duration_s": 300.0,
+  "source_fps": null,
+  "cooldown_s": 60.0,
+  "warmup": 3,
+  "live_load": [],
+  "environment": {
+    "hostname": "ubuntu",
+    "machine": "aarch64",
+    "system": "Linux-6.8.0-1084-qcom-aarch64-with-glibc2.39",
+    "cpu_count": 8,
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "torch": null,
+    "onnxruntime": "1.20.1",
+    "opencv": "4.10.0",
+    "backend": "onnxruntime",
+    "torch_threads": null,
+    "model_dir": "models/area-surface-v3",
+    "surface_region": null,
+    "git_commit": "2409b59bd"
+  },
+  "runs": [
+    {
+      "policy": "live",
+      "interval_s": 1.0,
+      "windows": 300,
+      "duration_s": 300.0,
+      "frames": {
+        "delivered": 1501,
+        "read": 904,
+        "inferred": 303,
+        "rejected_quality": 21,
+        "unprocessed": 1198,
+        "dropped_unread": 568,
+        "unprocessed_pct": 79.8,
+        "per_window": {
+          "delivered": 5.0,
+          "read": 3.01,
+          "inferred": 1.01,
+          "unprocessed": 3.99,
+          "dropped": 1.89
+        }
+      },
+      "stage_ms": {
+        "preprocess": {
+          "n": 303,
+          "mean": 23.9,
+          "p50": 21.0,
+          "p95": 44.1,
+          "max": 84.8
+        },
+        "area": {
+          "n": 303,
+          "mean": 265.4,
+          "p50": 265.4,
+          "p95": 278.2,
+          "max": 306.0
+        },
+        "material": {
+          "n": 303,
+          "mean": 282.1,
+          "p50": 282.5,
+          "p95": 292.8,
+          "max": 302.1
+        },
+        "postprocess": {
+          "n": 303,
+          "mean": 43.8,
+          "p50": 43.7,
+          "p95": 46.5,
+          "max": 53.9
+        },
+        "total": {
+          "n": 303,
+          "mean": 615.2,
+          "p50": 614.0,
+          "p95": 643.5,
+          "max": 684.5
+        }
+      },
+      "inference_wall_ms": {
+        "n": 303,
+        "mean": 615.3,
+        "p50": 614.1,
+        "p95": 643.5,
+        "max": 684.5
+      },
+      "quality_check_ms_per_call": {
+        "n": 1787,
+        "mean": 1.3,
+        "p50": 1.5,
+        "p95": 1.9,
+        "max": 9.0
+      },
+      "decode_ms": {
+        "n": 1503,
+        "mean": 17.9,
+        "p50": 12.3,
+        "p95": 31.4,
+        "max": 38.7
+      },
+      "camera_late_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "window_busy_ms": {
+        "n": 300,
+        "mean": 621.5,
+        "p50": 614.2,
+        "p95": 645.4,
+        "max": 1246.4
+      },
+      "result_lag_ms": {
+        "n": 300,
+        "mean": 265.2,
+        "p50": 235.2,
+        "p95": 443.8,
+        "max": 849.1
+      },
+      "windows_lag_over_interval": 0,
+      "windows_without_result": 0,
+      "system": {
+        "process_cpu_pct": {
+          "n": 289,
+          "mean": 370.9,
+          "p50": 366.0,
+          "p95": 426.5,
+          "max": 512.3
+        },
+        "system_cpu_pct": {
+          "n": 289,
+          "mean": 47.8,
+          "p50": 47.3,
+          "p95": 54.8,
+          "max": 66.6
+        },
+        "rss_mb": {
+          "n": 289,
+          "mean": 216.2,
+          "p50": 217.1,
+          "p95": 220.2,
+          "max": 233.3
+        },
+        "temp_c": {
+          "n": 289,
+          "mean": 73.8,
+          "p50": 75.3,
+          "p95": 85.3,
+          "max": 88.8
+        },
+        "temp_c_first": 54.0,
+        "temp_c_last": 85.3,
+        "min_cpu_freq_mhz": {
+          "n": 289,
+          "mean": 1453.1,
+          "p50": 1766.4,
+          "p95": 1958.4,
+          "max": 1958.4
+        }
+      },
+      "fits_interval": true,
+      "pc_comparison": null
+    },
+    {
+      "policy": "live",
+      "interval_s": 2.0,
+      "windows": 150,
+      "duration_s": 300.0,
+      "frames": {
+        "delivered": 1501,
+        "read": 910,
+        "inferred": 306,
+        "rejected_quality": 20,
+        "unprocessed": 1195,
+        "dropped_unread": 574,
+        "unprocessed_pct": 79.6,
+        "per_window": {
+          "delivered": 10.01,
+          "read": 6.07,
+          "inferred": 2.04,
+          "unprocessed": 7.97,
+          "dropped": 3.83
+        }
+      },
+      "stage_ms": {
+        "preprocess": {
+          "n": 306,
+          "mean": 24.2,
+          "p50": 20.9,
+          "p95": 59.9,
+          "max": 81.2
+        },
+        "area": {
+          "n": 306,
+          "mean": 267.0,
+          "p50": 266.9,
+          "p95": 278.6,
+          "max": 287.4
+        },
+        "material": {
+          "n": 306,
+          "mean": 282.8,
+          "p50": 282.9,
+          "p95": 292.6,
+          "max": 315.8
+        },
+        "postprocess": {
+          "n": 306,
+          "mean": 43.7,
+          "p50": 43.5,
+          "p95": 46.6,
+          "max": 51.0
+        },
+        "total": {
+          "n": 306,
+          "mean": 617.8,
+          "p50": 614.9,
+          "p95": 650.4,
+          "max": 676.6
+        }
+      },
+      "inference_wall_ms": {
+        "n": 306,
+        "mean": 617.8,
+        "p50": 615.0,
+        "p95": 650.4,
+        "max": 676.6
+      },
+      "quality_check_ms_per_call": {
+        "n": 1800,
+        "mean": 1.3,
+        "p50": 1.5,
+        "p95": 1.8,
+        "max": 10.8
+      },
+      "decode_ms": {
+        "n": 1503,
+        "mean": 17.9,
+        "p50": 12.5,
+        "p95": 31.4,
+        "max": 40.8
+      },
+      "camera_late_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "window_busy_ms": {
+        "n": 150,
+        "mean": 1260.3,
+        "p50": 1233.5,
+        "p95": 1324.5,
+        "max": 1834.8
+      },
+      "result_lag_ms": {
+        "n": 150,
+        "mean": 255.9,
+        "p50": 234.3,
+        "p95": 450.3,
+        "max": 728.9
+      },
+      "windows_lag_over_interval": 0,
+      "windows_without_result": 0,
+      "system": {
+        "process_cpu_pct": {
+          "n": 288,
+          "mean": 375.4,
+          "p50": 371.2,
+          "p95": 433.9,
+          "max": 484.9
+        },
+        "system_cpu_pct": {
+          "n": 288,
+          "mean": 48.0,
+          "p50": 47.7,
+          "p95": 57.1,
+          "max": 63.4
+        },
+        "rss_mb": {
+          "n": 288,
+          "mean": 214.6,
+          "p50": 215.5,
+          "p95": 217.9,
+          "max": 228.8
+        },
+        "temp_c": {
+          "n": 288,
+          "mean": 78.4,
+          "p50": 79.5,
+          "p95": 88.4,
+          "max": 90.3
+        },
+        "temp_c_first": 70.2,
+        "temp_c_last": 70.2,
+        "min_cpu_freq_mhz": {
+          "n": 288,
+          "mean": 1505.3,
+          "p50": 1900.8,
+          "p95": 1958.4,
+          "max": 1958.4
+        }
+      },
+      "fits_interval": true,
+      "pc_comparison": null
+    },
+    {
+      "policy": "live",
+      "interval_s": 4.0,
+      "windows": 75,
+      "duration_s": 300.0,
+      "frames": {
+        "delivered": 1501,
+        "read": 908,
+        "inferred": 308,
+        "rejected_quality": 17,
+        "unprocessed": 1193,
+        "dropped_unread": 582,
+        "unprocessed_pct": 79.5,
+        "per_window": {
+          "delivered": 20.01,
+          "read": 12.11,
+          "inferred": 4.11,
+          "unprocessed": 15.91,
+          "dropped": 7.76
+        }
+      },
+      "stage_ms": {
+        "preprocess": {
+          "n": 308,
+          "mean": 24.1,
+          "p50": 20.9,
+          "p95": 61.4,
+          "max": 77.2
+        },
+        "area": {
+          "n": 308,
+          "mean": 266.1,
+          "p50": 266.1,
+          "p95": 277.6,
+          "max": 287.6
+        },
+        "material": {
+          "n": 308,
+          "mean": 282.6,
+          "p50": 282.8,
+          "p95": 293.7,
+          "max": 307.9
+        },
+        "postprocess": {
+          "n": 308,
+          "mean": 44.0,
+          "p50": 43.9,
+          "p95": 46.3,
+          "max": 54.6
+        },
+        "total": {
+          "n": 308,
+          "mean": 616.8,
+          "p50": 614.5,
+          "p95": 648.0,
+          "max": 674.6
+        }
+      },
+      "inference_wall_ms": {
+        "n": 308,
+        "mean": 616.8,
+        "p50": 614.5,
+        "p95": 648.1,
+        "max": 674.7
+      },
+      "quality_check_ms_per_call": {
+        "n": 1799,
+        "mean": 1.3,
+        "p50": 1.5,
+        "p95": 1.8,
+        "max": 9.1
+      },
+      "decode_ms": {
+        "n": 1503,
+        "mean": 17.9,
+        "p50": 12.6,
+        "p95": 31.4,
+        "max": 46.8
+      },
+      "camera_late_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "window_busy_ms": {
+        "n": 75,
+        "mean": 2533.2,
+        "p50": 2465.8,
+        "p95": 3059.2,
+        "max": 3115.9
+      },
+      "result_lag_ms": {
+        "n": 75,
+        "mean": 301.1,
+        "p50": 243.4,
+        "p95": 641.9,
+        "max": 816.3
+      },
+      "windows_lag_over_interval": 0,
+      "windows_without_result": 0,
+      "system": {
+        "process_cpu_pct": {
+          "n": 289,
+          "mean": 378.0,
+          "p50": 366.7,
+          "p95": 469.2,
+          "max": 607.6
+        },
+        "system_cpu_pct": {
+          "n": 289,
+          "mean": 48.3,
+          "p50": 46.9,
+          "p95": 59.6,
+          "max": 77.6
+        },
+        "rss_mb": {
+          "n": 289,
+          "mean": 215.3,
+          "p50": 215.7,
+          "p95": 219.2,
+          "max": 231.7
+        },
+        "temp_c": {
+          "n": 289,
+          "mean": 78.6,
+          "p50": 80.7,
+          "p95": 89.6,
+          "max": 92.6
+        },
+        "temp_c_first": 71.8,
+        "temp_c_last": 86.1,
+        "min_cpu_freq_mhz": {
+          "n": 289,
+          "mean": 1437.1,
+          "p50": 1766.4,
+          "p95": 1958.4,
+          "max": 1958.4
+        }
+      },
+      "fits_interval": true,
+      "pc_comparison": null
+    }
+  ]
+}

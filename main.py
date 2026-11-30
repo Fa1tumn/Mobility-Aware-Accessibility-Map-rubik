@@ -1,7 +1,10 @@
 import argparse
 import os
 import time
+from contextlib import nullcontext
 from datetime import datetime, timezone
+
+from performance import performance_log
 
 import phone
 import imu
@@ -56,7 +59,12 @@ def combine_data(frame, gps, result, imu_result=None, reference_monotonic=None):
     }
 
 
-def main(*, save_sharp_frames=None, save_rejected_frames=None) -> None:
+def main(*, performance=False, save_sharp_frames=None, save_rejected_frames=None) -> None:
+    with performance_log() if performance else nullcontext():
+        _collect(save_sharp_frames, save_rejected_frames)
+
+
+def _collect(save_sharp_frames, save_rejected_frames) -> None:
     phone_state = None
     imu_state = None
     camera = None
@@ -172,5 +180,8 @@ def main(*, save_sharp_frames=None, save_rejected_frames=None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Collect mobility observations.")
     camera_inference.add_frame_archive_options(parser)
+    parser.add_argument("--performance", action=argparse.BooleanOptionalAction, default=False,
+                        help="Save one CPU and memory sample per second to recordings/performance_<UTC>.csv.")
     args = parser.parse_args()
-    main(save_sharp_frames=args.save_sharp_frames, save_rejected_frames=args.save_rejected_frames)
+    main(performance=args.performance, save_sharp_frames=args.save_sharp_frames,
+         save_rejected_frames=args.save_rejected_frames)

@@ -1,0 +1,193 @@
+{
+  "recording": "campus_20261125T075508Z",
+  "recording_duration_s": 959.4967084920002,
+  "recording_target_fps": 5,
+  "started_utc": "2026-11-30T11:04:40.940856Z",
+  "finished_utc": "2026-11-30T11:09:55.903807Z",
+  "start_s": 0.0,
+  "duration_s": 300.0,
+  "source_fps": null,
+  "cooldown_s": 60.0,
+  "warmup": 3,
+  "live_load": [
+    "camera",
+    "imu",
+    "gps"
+  ],
+  "environment": {
+    "hostname": "ubuntu",
+    "machine": "aarch64",
+    "system": "Linux-6.8.0-1084-qcom-aarch64-with-glibc2.39",
+    "cpu_count": 8,
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "torch": null,
+    "onnxruntime": "1.20.1",
+    "opencv": "4.10.0",
+    "backend": "onnxruntime",
+    "torch_threads": null,
+    "model_dir": "models/finetuned-v3-onnx",
+    "surface_region": "wheel_ahead",
+    "git_commit": "2409b59bd"
+  },
+  "runs": [
+    {
+      "policy": "quality",
+      "interval_s": 2.0,
+      "windows": 150,
+      "duration_s": 300.0,
+      "frames": {
+        "delivered": 1501,
+        "read": 1390,
+        "inferred": 150,
+        "rejected_quality": 34,
+        "unprocessed": 1351,
+        "dropped_unread": 111,
+        "unprocessed_pct": 90.0,
+        "per_window": {
+          "delivered": 10.01,
+          "read": 9.27,
+          "inferred": 1.0,
+          "unprocessed": 9.01,
+          "dropped": 0.74
+        }
+      },
+      "stage_ms": {
+        "preprocess": {
+          "n": 150,
+          "mean": 72.4,
+          "p50": 69.5,
+          "p95": 93.0,
+          "max": 102.9
+        },
+        "area": {
+          "n": 150,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "material": {
+          "n": 150,
+          "mean": 275.4,
+          "p50": 274.9,
+          "p95": 290.2,
+          "max": 300.3
+        },
+        "postprocess": {
+          "n": 150,
+          "mean": 21.6,
+          "p50": 21.4,
+          "p95": 24.7,
+          "max": 28.9
+        },
+        "total": {
+          "n": 150,
+          "mean": 369.3,
+          "p50": 367.0,
+          "p95": 394.9,
+          "max": 414.8
+        }
+      },
+      "inference_wall_ms": {
+        "n": 150,
+        "mean": 369.4,
+        "p50": 367.0,
+        "p95": 395.0,
+        "max": 414.8
+      },
+      "quality_check_ms_per_call": {
+        "n": 2780,
+        "mean": 3.7,
+        "p50": 2.8,
+        "p95": 9.3,
+        "max": 19.3
+      },
+      "decode_ms": {
+        "n": 1503,
+        "mean": 14.9,
+        "p50": 14.5,
+        "p95": 21.6,
+        "max": 31.8
+      },
+      "camera_late_ms": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "window_busy_ms": {
+        "n": 150,
+        "mean": 369.4,
+        "p50": 367.0,
+        "p95": 395.0,
+        "max": 414.8
+      },
+      "result_lag_ms": {
+        "n": 150,
+        "mean": 372.1,
+        "p50": 369.6,
+        "p95": 398.4,
+        "max": 420.8
+      },
+      "windows_lag_over_interval": 0,
+      "windows_without_result": 0,
+      "system": {
+        "process_cpu_pct": {
+          "n": 288,
+          "mean": 142.6,
+          "p50": 147.6,
+          "p95": 225.3,
+          "max": 561.3
+        },
+        "system_cpu_pct": {
+          "n": 288,
+          "mean": 29.5,
+          "p50": 30.0,
+          "p95": 39.1,
+          "max": 77.0
+        },
+        "rss_mb": {
+          "n": 288,
+          "mean": 219.2,
+          "p50": 220.0,
+          "p95": 225.2,
+          "max": 230.0
+        },
+        "temp_c": {
+          "n": 288,
+          "mean": 60.2,
+          "p50": 57.9,
+          "p95": 74.5,
+          "max": 86.5
+        },
+        "temp_c_first": 86.5,
+        "temp_c_last": 66.8,
+        "min_cpu_freq_mhz": {
+          "n": 288,
+          "mean": 913.3,
+          "p50": 691.2,
+          "p95": 1958.4,
+          "max": 1958.4
+        }
+      },
+      "fits_interval": true,
+      "live_load": {
+        "camera_frames": 8720,
+        "camera_error": null,
+        "imu_receiving": true,
+        "gps_receiving": true,
+        "errors": {},
+        "camera_fps": 28.0
+      },
+      "pc_comparison": {
+        "pc_method": "D",
+        "compared_windows": 150,
+        "same_frame": 123,
+        "same_label": 104,
+        "same_label_when_same_frame": 84
+      }
+    }
+  ]
+}

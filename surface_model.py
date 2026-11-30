@@ -41,7 +41,7 @@ from pathlib import Path
 
 import numpy as np
 
-MODEL_DIR = Path(__file__).resolve().parent / "models" / "area-surface-v3"
+MODEL_DIR = Path(__file__).resolve().parent / "models" / "finetuned-v3-onnx"
 SPEC_PATH = MODEL_DIR / "model-spec.json"
 
 REGION_SIDEWALK = "sidewalk"
