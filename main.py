@@ -84,11 +84,16 @@ def _collect(save_sharp_frames, save_rejected_frames) -> None:
         phone_state = device_output("GPS receiver", phone.start_phone)
         imu_state = device_output("IMU receiver", imu.start_imu)
         camera = device_output("Camera", vision.open_camera, camera_config)
+        policy = camera_inference.capture_policy(camera_config)
+        print(f"Capture policy: {policy} ("
+              + ("3 frames per inference, votes per window" if policy == "live" else "sharpest frame, 1 inference per window")
+              + "). Set CAPTURE_POLICY=live or quality to change.")
         print("Pipeline started. Press Ctrl+C to stop.")
 
         windows = camera_inference.iter_windows(
             camera, models, CONFIG["interval_s"], CONFIG["timing"],
             camera_config=camera_config, save_sharp_frames=save_sharp_frames, save_rejected_frames=save_rejected_frames,
+            policy=policy,
         )
         for window in windows:
             loop_start = time.monotonic()

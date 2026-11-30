@@ -2,7 +2,7 @@
 
 Shared by main.py and the standalone JSONL CLI. Window membership uses frame
 monotonic decode time, never inference completion time. Road sharpness selects
-one full frame per group for inference.
+one full frame per group (live) or per window (quality) for inference.
 """
 import argparse
 from collections import Counter
@@ -30,6 +30,21 @@ FLAT_STD = 6                # 밝기 표준편차가 이보다 작으면 거의 
 
 
 FRAMES_PER_GROUP = 3
+
+# 사진 고르기 방식.
+#   live    읽은 사진 3장마다 가장 선명한 1장을 추론하고 구간 안 결과를 투표한다 (2초에 약 6장).
+#   quality 구간 안 후보 중 밝기 검사를 통과한 가장 선명한 1장만 구간 끝에 추론한다 (2초에 1장).
+# 11/30 Pi 측정: 실제 카메라 live는 CPU 512%, 2분 만에 91.5 °C. quality 리플레이 16분은 CPU 141%, 최고 82 °C.
+CAPTURE_POLICIES = ("live", "quality")
+QUALITY_SAMPLE_S = 0.2      # quality에서 선명도를 계산할 후보 간격(초). 2초 구간에 후보 약 10장
+
+
+def capture_policy(camera_config=None):
+    """CAPTURE_POLICY 환경변수 > camera_config.json의 capture_policy > live 순으로 고른다."""
+    value = os.environ.get("CAPTURE_POLICY") or (camera_config or {}).get("capture_policy") or "live"
+    if value not in CAPTURE_POLICIES:
+        raise ValueError(f"capture_policy must be one of {CAPTURE_POLICIES}, got {value!r}")
+    return value
 
 
 def utc_string(value):
@@ -189,13 +204,17 @@ def add_frame_archive_options(parser):
 
 
 def iter_windows(camera, models, window_s=2.0, timing=False, sampler=None, *,
-                 save_sharp_frames=None, save_rejected_frames=None, camera_config=None):
+                 save_sharp_frames=None, save_rejected_frames=None, camera_config=None, policy=None):
     """Yield [start, end) windows, including windows with no successful images.
 
     An inference already in progress finishes in its original capture window.
     Therefore delivery can lag a boundary by one inference (or consumer/upload
     time), while membership never shifts. Ctrl+C flushes completed results in
     the partial window; a second Ctrl+C can still abort cleanup.
+
+    policy="quality" checks a candidate every QUALITY_SAMPLE_S and infers only
+    the sharpest usable one when the window closes, so delivery lags the
+    boundary by that single inference.
     """
     if not math.isfinite(window_s) or window_s <= 0:
         raise ValueError("window_s must be finite and positive")
@@ -203,6 +222,10 @@ def iter_windows(camera, models, window_s=2.0, timing=False, sampler=None, *,
         sampler = FrameSampler.from_env()
     if camera_config is None:
         camera_config = vision.load_camera_config()
+    if policy is None:
+        policy = capture_policy(camera_config)
+    elif policy not in CAPTURE_POLICIES:
+        raise ValueError(f"policy must be one of {CAPTURE_POLICIES}, got {policy!r}")
     if save_sharp_frames is None:
         save_sharp_frames = camera_config["save_sharp_frames"]
     if save_rejected_frames is None:
@@ -216,6 +239,7 @@ def iter_windows(camera, models, window_s=2.0, timing=False, sampler=None, *,
     frame_count = 0
     rejected = Counter()          # 추론하지 않고 버린 프레임 수(이유별)
     last_frame = float("-inf")
+    last_checked = float("-inf")  # quality: 마지막으로 선명도를 계산한 후보 시각
 
     best_frame = None
     best_stats = None
@@ -260,6 +284,7 @@ def iter_windows(camera, models, window_s=2.0, timing=False, sampler=None, *,
             # 로컬 SQLite에만 저장(업로드하지 않음). 이미지 품질 문제와 모델의 unknown을 구분한다.
             "rejected_count": sum(rejected.values()),
             "rejected_reasons": ",".join(f"{k}:{v}" for k, v in sorted(rejected.items())) or None,
+            "capture_policy": policy,
             "result": aggregate_results(results),
         }
 
@@ -299,6 +324,10 @@ def iter_windows(camera, models, window_s=2.0, timing=False, sampler=None, *,
                 frame_count = 0
                 rejected = Counter()
             last_frame = stamp
+            if policy == "quality":
+                if stamp - last_checked < QUALITY_SAMPLE_S - 1e-3:   # 1ms 여유: 시각 반올림 오차
+                    continue
+                last_checked = stamp
             frame_count += 1
             stats = frame_stats(frame["image"])
             problem = frame_problem(frame["image"], stats)
@@ -313,7 +342,7 @@ def iter_windows(camera, models, window_s=2.0, timing=False, sampler=None, *,
                 if best_stats is None or score >= best_stats["road_sharpness"]:
                     stats["road_sharpness"] = score
                     best_frame, best_stats = frame, stats
-            if frame_count % FRAMES_PER_GROUP == 0:
+            if policy == "live" and frame_count % FRAMES_PER_GROUP == 0:
                 infer_best()
     except KeyboardInterrupt:
         if frame_count:
@@ -328,6 +357,8 @@ def main():
     parser.add_argument("--windows", type=int, default=0, help="Stop after N windows; 0 runs until Ctrl+C")
     parser.add_argument("--output", help="Write JSONL to this file instead of stdout")
     parser.add_argument("--timing", action="store_true")
+    parser.add_argument("--policy", choices=CAPTURE_POLICIES, default=None,
+                        help="live: 3장마다 1장 추론 후 투표, quality: 구간마다 가장 선명한 1장 (기본: CAPTURE_POLICY 또는 camera_config.json)")
     add_frame_archive_options(parser)
     args = parser.parse_args()
     if args.windows < 0 or not math.isfinite(args.window_seconds) or args.window_seconds <= 0:
@@ -342,7 +373,8 @@ def main():
         output = open(args.output, "w", encoding="utf-8") if args.output else sys.stdout
         windows = iter_windows(camera, models, args.window_seconds, args.timing,
                                save_sharp_frames=args.save_sharp_frames,
-                               save_rejected_frames=args.save_rejected_frames, camera_config=camera_config)
+                               save_rejected_frames=args.save_rejected_frames, camera_config=camera_config,
+                               policy=args.policy)
         for count, window in enumerate(windows, 1):
             output.write(json.dumps(window, ensure_ascii=False, allow_nan=False) + "\n")
             output.flush()

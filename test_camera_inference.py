@@ -355,3 +355,90 @@ class FrameQualityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CapturePolicyTests(unittest.TestCase):
+    """quality: 구간마다 가장 선명한 사진 1장만 구간 끝에 추론한다 (11/30 Pi 측정 반영)."""
+
+    def run_policy(self, policy, stamps, scores):
+        now = [100.0]
+        frames = iter(stamps)
+        analyzed = []
+
+        def capture(camera):
+            stamp = next(frames, None)
+            if stamp is None:
+                raise KeyboardInterrupt
+            now[0] = stamp
+            return {"frame_monotonic": stamp, "image": textured_frame(), "stamp": stamp}
+
+        def analyze(image, *args):
+            analyzed.append(now[0])
+            return result("blocks")
+
+        def sharpness(image):
+            return scores.pop(0)
+
+        with patch.object(ci.time, "monotonic", side_effect=lambda: now[0]), \
+             patch.object(ci.vision, "capture_frame", side_effect=capture), \
+             patch.object(ci, "road_sharpness", side_effect=sharpness), \
+             patch.object(ci.inference, "analyze_image", side_effect=analyze) as mock:
+            windows = list(ci.iter_windows({}, {}, 2, policy=policy))
+        return windows, mock, analyzed
+
+    def test_quality_infers_sharpest_once_per_window(self):
+        # 0.05초 간격 프레임 중 0.2초 간격 후보만 본다: 100.0, 100.2, 100.4 ... (첫 구간 10장)
+        stamps = [round(100 + 0.05 * i, 2) for i in range(60)]          # 100.00 ~ 102.95
+        scores = [float(i % 7) for i in range(30)]                      # 후보마다 선명도
+        windows, mock, _ = self.run_policy("quality", stamps, list(scores))
+        first = windows[0]
+        self.assertEqual(first["capture_policy"], "quality")
+        self.assertEqual(first["frame_count"], 10)
+        self.assertEqual(first["inference_count"], 1)
+        self.assertEqual(mock.call_count, 2)                               # 구간 2개, 각각 1번
+        self.assertEqual(windows[1]["inference_count"], 1)
+
+    def test_quality_picks_highest_score_frame(self):
+        stamps = [100.0, 100.3, 100.6, 100.9]
+        images = {s: textured_frame() + i for i, s in enumerate(stamps)}
+        now = [100.0]
+        frames = iter(stamps)
+
+        def capture(camera):
+            stamp = next(frames, None)
+            if stamp is None:
+                raise KeyboardInterrupt
+            now[0] = stamp
+            return {"frame_monotonic": stamp, "image": images[stamp]}
+
+        scores = {100.0: 1.0, 100.3: 9.0, 100.6: 3.0, 100.9: 2.0}
+        with patch.object(ci.time, "monotonic", side_effect=lambda: now[0]), \
+             patch.object(ci.vision, "capture_frame", side_effect=capture), \
+             patch.object(ci, "road_sharpness", side_effect=lambda img: next(v for s, v in scores.items() if images[s] is img)), \
+             patch.object(ci.inference, "analyze_image", return_value=result("blocks")) as analyze:
+            windows = list(ci.iter_windows({}, {}, 2, policy="quality"))
+        analyze.assert_called_once()
+        self.assertIs(analyze.call_args.args[0], images[100.3])
+        self.assertEqual(windows[0]["inference_count"], 1)
+
+    def test_live_still_infers_every_three_frames(self):
+        stamps = [round(100 + 0.1 * i, 1) for i in range(9)]
+        windows, mock, _ = self.run_policy("live", stamps, [1.0] * 9)
+        self.assertEqual(windows[0]["capture_policy"], "live")
+        self.assertEqual(mock.call_count, 3)
+        self.assertEqual(windows[0]["frame_count"], 9)
+
+    def test_policy_from_env_then_config(self):
+        with patch.dict(os.environ, {"CAPTURE_POLICY": "live"}):
+            self.assertEqual(ci.capture_policy({"capture_policy": "quality"}), "live")
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(ci.capture_policy({"capture_policy": "quality"}), "quality")
+            self.assertEqual(ci.capture_policy({}), "live")
+            with self.assertRaises(ValueError):
+                ci.capture_policy({"capture_policy": "fast"})
+        with self.assertRaises(ValueError):
+            next(ci.iter_windows(None, None, policy="fast"))
+
+    def test_repo_config_uses_quality(self):
+        settings = json.loads((Path(__file__).parent / "camera_config.json").read_text(encoding="utf-8"))
+        self.assertEqual(settings["capture_policy"], "quality")

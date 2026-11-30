@@ -7,6 +7,17 @@ Pi에서 처리 간격별 비용(단계별 ms, 처리하지 못한 사진, CPU·
 
 Current collection uses center-weighted automatic exposure with the camera's factory exposure curve.
 Edit [camera_config.json](camera_config.json) to set exposure and local photo saving.
+
+사진 고르기 방식은 `camera_config.json`의 `capture_policy`(기본 `quality`)로 정하고, 한 번만 바꿀 때는
+`CAPTURE_POLICY=live python main.py`처럼 환경변수로 덮어쓴다.
+
+| 방식 | 하는 일 | 11/30 Pi 측정 |
+|---|---|---|
+| `quality` | 0.2초 간격 후보(2초에 약 10장) 중 밝기 검사를 통과한 가장 선명한 1장만 구간 끝에 추론 | 리플레이 16분: 사진 1장 371 ms, CPU 141%, 72→82 °C, 결과 없는 구간 0/479 |
+| `live` | 읽은 사진 3장마다 가장 선명한 1장을 추론하고 구간 안에서 투표 (2초에 약 6장) | 실제 카메라 2분: CPU 512%, 37→91.5 °C |
+
+리플레이 측정의 quality는 선명도와 촬영 직전 자이로 순위를 함께 썼지만, 주행 코드는 아직 선명도만 쓴다.
+SQLite에는 구간마다 `capture_policy`가 남는다(Supabase로는 보내지 않음).
 It selects full frames by lower-center road sharpness, runs both Area + Material checkpoints, and
 aggregates successful frame predictions into fixed two-second windows. See
 [checkpoint camera inference](docs/checkpoint-camera-inference.md) for setup,
