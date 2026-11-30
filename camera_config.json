@@ -4,5 +4,6 @@
   "exposure_compensation": -3,
   "save_sharp_frames": true,
   "save_rejected_frames": true,
-  "sharp_frame_dir": "sharp_frames"
+  "sharp_frame_dir": "sharp_frames",
+  "capture_policy": "quality"
 }
